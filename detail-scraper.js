@@ -128,66 +128,23 @@ async function scrapeListingDetails(url) {
       }
     }
 
-    // Get price, status, bids, comments, and date from listing-stats table
-    data.price = null;
-    data.currency = null;
-    data.status = null;
-    data.commentCount = 0;
+    // Get bid and comment count from listing-stats table
     data.bidCount = 0;
-    data.saleDate = null;
-    data.auctionYear = null;
-    
+    data.commentCount = 0;
     $('.listing-stats tr').each((i, row) => {
       const label = $(row).find('.listing-stats-label').text().trim();
       const value = $(row).find('.listing-stats-value');
-      
       if (!label || !value.length) return;
-      
       const valueText = value.text();
-      
-      // Price and status
-      if (label === 'Winning Bid' || label === 'High Bid') {
-        // Extract currency and price
-        const usdMatch = valueText.match(/USD\s*\$?([\d,]+)/);
-        const eurMatch = valueText.match(/EUR\s*€([\d,]+)/);
-        
-        if (usdMatch) {
-          data.price = parseInt(usdMatch[1].replace(/,/g, ''));
-          data.currency = 'USD';
-        } else if (eurMatch) {
-          data.price = parseInt(eurMatch[1].replace(/,/g, ''));
-          data.currency = 'EUR';
-        }
-        
-        // Determine status
-        if (label === 'Winning Bid') {
-          data.status = 'sold';
-        } else if (valueText.includes('Reserve Not Met')) {
-          data.status = 'reserve_not_met';
-        } else {
-          data.status = 'high_bid';
-        }
-      }
-      
       // Bid count
       if (label === 'Bids') {
         data.bidCount = parseInt(valueText.trim()) || 0;
       }
-      
-      // Auction end date - extract Unix timestamp from data-ends attribute
-      if (label === 'Auction Ended') {
-        const span = value.find('span[data-ends]');
-        if (span.length) {
-          const timestamp = span.attr('data-ends');
-          if (timestamp) {
-            // Convert Unix timestamp to date
-            const date = new Date(parseInt(timestamp) * 1000);
-            data.saleDate = date.toISOString().split('T')[0]; // YYYY-MM-DD format
-            data.auctionYear = date.getFullYear();
-          }
-        }
-      }
     });
+    // Price, status, and sale date are now sourced from subtitle, not scraped here
+    data.price = null;
+    data.status = null;
+    data.saleDate = null;
 
     // Get comment count from comments section
     const commentHeader = $('.comments-title').text();
@@ -272,7 +229,6 @@ async function main() {
     console.log(`✓ Price: ${details.price ? '$' + parseInt(details.price).toLocaleString() : 'Missing'}`);
     console.log(`✓ Status: ${details.status || 'Missing'}`);
     console.log(`✓ Sale Date: ${details.saleDate || 'Missing'}`);
-    console.log(`✓ Auction Year: ${details.auctionYear || 'Missing'}`);
     console.log(`✓ Comment Count: ${details.commentCount || 0}`);
     console.log(`✓ Bid Count: ${details.bidCount || 0}`);
     console.log(`✓ No Reserve: ${details.noReserve ? 'Yes' : 'No'}`);
