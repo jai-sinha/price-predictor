@@ -1,6 +1,7 @@
 node_modules/
 .venv/
-
-shards/
-results/
 __pycache__/
+
+urls/
+results/
+.env
