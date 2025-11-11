@@ -1,6 +1,6 @@
 node_modules/
-
-plan.md
+.venv/
 
 shards/
 results/
+__pycache__/
