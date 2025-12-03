@@ -1,0 +1,21 @@
+{
+  "model_type": "XGBoost",
+  "feature_cols": [
+    "makeModel_encoded",
+    "year",
+    "mileage_numeric",
+    "has_mileage",
+    "transmission_encoded",
+    "bidCount",
+    "commentCount",
+    "noReserve",
+    "sellerType",
+    "state_encoded",
+    "saleMonth",
+    "saleDayOfWeek"
+  ],
+  "test_mae": 13976.47805745628,
+  "test_rmse": 68744.96070707931,
+  "test_r2": 0.4481953833745451,
+  "trained_at": "2025-11-11T19:06:36.019537"
+}

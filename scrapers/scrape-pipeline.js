@@ -2,7 +2,7 @@ const fs = require('fs');
 const { default: pLimit } = require('p-limit');
 const { scrapeListingDetails } = require('./detail-scraper');
 
-const INPUT_FILE = 'shards/old_auction_data_10k.json';
+const INPUT_FILE = 'urls/oldest_10k.json';
 const OUTPUT_FILE = 'results/old_auction_results_10k.json';
 const CONCURRENT_WORKERS = 20;
 const DELAY_MS = 50; // Small delay between requests

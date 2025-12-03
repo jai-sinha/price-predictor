@@ -3,5 +3,7 @@ node_modules/
 __pycache__/
 
 urls/
-results/
+data/
 .env
+
+*.pkl
