@@ -1,4 +1,4 @@
-import cheerio from "cheerio";
+import * as cheerio from "cheerio";
 
 // Timeout in ms for fetch requests
 const TIMEOUT = 15000;
@@ -186,19 +186,11 @@ export async function scrapeListingDetails(url) {
 			}
 		});
 
-		// Combine make and model
+		// Combine make and model, can be cleaned up later for duplicates (e.g., 'BMW BMW E36 M3)
 		if (make && model) {
 			data.makeModel = `${make} ${model}`;
-		} else if (make) {
-			data.makeModel = make;
 		} else {
-			// Fallback: extract from title
-			let makeModel = data.title
-				.replace(/\b(19|20)\d{2}\b/, "") // Remove year
-				.replace(/\d+k-Mile/i, "") // Remove mileage
-				.replace(/No Reserve:?\s*/i, "") // Remove "No Reserve"
-				.trim();
-			data.makeModel = makeModel;
+			data.makeModel = model;
 		}
 
 		return data;

@@ -1,8 +1,8 @@
 import pLimit from "p-limit";
 import { scrapeListingDetails } from "./detail-scraper.js";
 
-const INPUT_FILE = "urls/oldest_10k.json";
-const OUTPUT_FILE = "results/old_auction_results_10k.json";
+const INPUT_FILE = "data/urls/latest.json";
+const OUTPUT_FILE = "data/latest.json";
 const CONCURRENT_WORKERS = 20;
 const DELAY_MS = 50; // Small delay between requests
 
@@ -42,7 +42,7 @@ async function main() {
 			const bidMatch = subtitle.match(
 				/Bid to (USD|EUR) [\$€]([\d,]+)(?:\s+on\s+(\d{1,2}\/\d{1,2}\/\d{2,4}))?/,
 			);
-			// Auction closed  on 4/27/18
+			// Auction closed on 4/27/18
 			const closedMatch = subtitle.match(/Auction closed\s+on\s+(\d{1,2}\/\d{1,2}\/\d{2,4})/);
 
 			if (soldMatch) {

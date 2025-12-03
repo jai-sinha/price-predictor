@@ -1,7 +1,7 @@
 const BASE_URL = "https://bringatrailer.com/wp-json/bringatrailer/1.0/data/keyword-filter";
-const OUTPUT_FILE = "data/latest_listings.json";
-// 320 pages * ~32 items/page = ~10k items, BaT doesn't allow higher page counts anyways
-const MAX_PAGES = 320;
+const OUTPUT_FILE = "data/urls/latest_listings.json";
+// ~32 items/page, BaT doesn't allow higher page counts than 300 in either direction
+const MAX_PAGES = 95;
 const DELAY_MS = 10; // 10ms delay for fast scraping
 
 // Helper function to fetch a page using fetch

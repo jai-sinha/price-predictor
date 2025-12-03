@@ -1,18 +1,19 @@
 {
-  "name": "price-predictor",
-  "version": "1.0.0",
-  "description": "",
-  "main": "scraper.js",
-  "scripts": {
-    "scrape": "node scraper.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "dependencies": {
-    "cheerio": "^1.1.2",
-    "p-limit": "^7.2.0"
-  }
+	"name": "price-predictor",
+	"version": "1.0.0",
+	"description": "",
+	"main": "scraper.js",
+	"scripts": {
+		"url-scrape": "bun scrapers/url-scraper.js",
+		"pipeline": "bun scrapers/scrape-pipeline.js",
+		"test": "echo \"Error: no test specified\" && exit 1"
+	},
+	"keywords": [],
+	"author": "",
+	"license": "ISC",
+	"type": "commonjs",
+	"dependencies": {
+		"cheerio": "^1.1.2",
+		"p-limit": "^7.2.0"
+	}
 }
