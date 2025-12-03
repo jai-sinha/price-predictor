@@ -23,9 +23,8 @@ def preprocess_data(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     df = df.dropna(subset=["price"])
     df["mileage_numeric"] = pd.to_numeric(df["mileage"], errors="coerce")
-    df["mileage_numeric"] = df["mileage_numeric"].fillna(0)
-    df["has_mileage"] = (~df["mileage_numeric"].isna()).astype(int)
-    df["year"] = df["year"].fillna(df["year"].median())
+    df["mileage_numeric"] = df["mileage_numeric"].fillna(-1)
+    df["year"] = df["year"].fillna(-1)
     df["saleDate"] = pd.to_datetime(df["saleDate"], errors="coerce")
     df["saleMonth"] = df["saleDate"].dt.month.fillna(0).astype(int)
     df["saleDayOfWeek"] = df["saleDate"].dt.dayofweek.fillna(0).astype(int)
@@ -78,7 +77,6 @@ def get_features(df: pd.DataFrame) -> np.ndarray:
                 "makeModel_encoded",
                 "year",
                 "mileage_numeric",
-                "has_mileage",
                 "transmission_encoded",
                 "bidCount",
                 "commentCount",
@@ -218,8 +216,8 @@ def plot_results(results, y_test, best_model_name, feature_cols):
 
 
 def main() -> None:
-    train_df = pd.read_parquet("data/train.parquet")
-    test_df = pd.read_parquet("data/test.parquet")
+    train_df = pd.read_parquet("data/c_train.parquet")
+    test_df = pd.read_parquet("data/c_test.parquet")
     train_df = preprocess_data(train_df)
     test_df = preprocess_data(test_df)
     train_df, test_df, encoders = encode_features(train_df, test_df)

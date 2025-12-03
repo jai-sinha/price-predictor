@@ -41,13 +41,6 @@ def preprocess_input(data, encoders):
     df["has_mileage"] = (~df["mileage_numeric"].isna()).astype(int)
     df["mileage_numeric"] = df["mileage_numeric"].fillna(0)
 
-    # Fill missing year
-    if "year" not in df.columns:
-        df["year"] = 2020
-    else:
-        if df["year"].isna().any():
-            df["year"] = df["year"].fillna(2020)
-
     # Handle dates
     if "saleDate" in df.columns:
         df["saleDate"] = pd.to_datetime(df["saleDate"], errors="coerce")
