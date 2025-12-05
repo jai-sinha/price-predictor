@@ -91,7 +91,12 @@ def get_features(df: pd.DataFrame) -> np.ndarray:
 
 
 def train_models(
-    X_train: np.ndarray, y_train: np.ndarray, X_test: np.ndarray, y_test: np.ndarray
+    X_train: np.ndarray,
+    y_train: np.ndarray,
+    X_validate: np.ndarray,
+    y_validate: np.ndarray,
+    X_test: np.ndarray,
+    y_test: np.ndarray,
 ) -> tuple[dict, str]:
     models: dict = {
         "Random Forest": RandomForestRegressor(
@@ -128,19 +133,25 @@ def train_models(
     for name, model in models.items():
         model.fit(X_train, y_train)
         train_pred = model.predict(X_train)
+        validate_pred = model.predict(X_validate)
         test_pred = model.predict(X_test)
         results[name] = {
             "model": model,
             "train_mae": mean_absolute_error(y_train, train_pred),
+            "validate_mae": mean_absolute_error(y_validate, validate_pred),
             "test_mae": mean_absolute_error(y_test, test_pred),
             "train_rmse": np.sqrt(mean_squared_error(y_train, train_pred)),
+            "validate_rmse": np.sqrt(mean_squared_error(y_validate, validate_pred)),
             "test_rmse": np.sqrt(mean_squared_error(y_test, test_pred)),
             "train_r2": r2_score(y_train, train_pred),
+            "validate_r2": r2_score(y_validate, validate_pred),
             "test_r2": r2_score(y_test, test_pred),
+            "validate_pred": validate_pred,
             "test_pred": test_pred,
         }
 
-    best_model_name: str = max(results, key=lambda k: results[k]["test_r2"])
+    # Select best model by validation R2
+    best_model_name: str = max(results, key=lambda k: results[k]["validate_r2"])
     return results, best_model_name
 
 
@@ -216,17 +227,29 @@ def plot_results(results, y_test, best_model_name, feature_cols):
 
 
 def main() -> None:
-    train_df = pd.read_parquet("data/c_train.parquet")
-    test_df = pd.read_parquet("data/c_test.parquet")
+    # Load splits
+    train_df = pd.read_parquet("data/train.parquet")
+    validate_df = pd.read_parquet("data/validate.parquet")
+    test_df = pd.read_parquet("data/test.parquet")
+
+    # Preprocess
     train_df = preprocess_data(train_df)
+    validate_df = preprocess_data(validate_df)
     test_df = preprocess_data(test_df)
-    train_df, test_df, encoders = encode_features(train_df, test_df)
+
+    # Save a copy of the original train_df for encoding other splits
+    train_df_for_encoding = train_df.copy()
+
+    # Encode features (fit on train, transform on validate and test)
+    train_df, validate_df, encoders = encode_features(train_df, validate_df)
+    _, test_df, _ = encode_features(
+        train_df_for_encoding, test_df
+    )  # Use original train for test
 
     feature_cols = [
         "makeModel_encoded",
         "year",
         "mileage_numeric",
-        "has_mileage",
         "transmission_encoded",
         "bidCount",
         "commentCount",
@@ -239,9 +262,14 @@ def main() -> None:
 
     X_train = get_features(train_df)
     y_train = np.asarray(train_df["price"].values)
+    X_validate = get_features(validate_df)
+    y_validate = np.asarray(validate_df["price"].values)
     X_test = get_features(test_df)
     y_test = np.asarray(test_df["price"].values)
-    results, best_model_name = train_models(X_train, y_train, X_test, y_test)
+
+    results, best_model_name = train_models(
+        X_train, y_train, X_validate, y_validate, X_test, y_test
+    )
     plot_results(results, y_test, best_model_name, feature_cols)
 
     best_model = results[best_model_name]["model"]
@@ -251,6 +279,9 @@ def main() -> None:
     config = {
         "model_type": best_model_name,
         "feature_cols": feature_cols,
+        "validate_mae": float(results[best_model_name]["validate_mae"]),
+        "validate_rmse": float(results[best_model_name]["validate_rmse"]),
+        "validate_r2": float(results[best_model_name]["validate_r2"]),
         "test_mae": float(results[best_model_name]["test_mae"]),
         "test_rmse": float(results[best_model_name]["test_rmse"]),
         "test_r2": float(results[best_model_name]["test_r2"]),

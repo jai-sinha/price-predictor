@@ -4,7 +4,6 @@
     "makeModel_encoded",
     "year",
     "mileage_numeric",
-    "has_mileage",
     "transmission_encoded",
     "bidCount",
     "commentCount",
@@ -14,8 +13,11 @@
     "saleMonth",
     "saleDayOfWeek"
   ],
-  "test_mae": 14051.99476067963,
-  "test_rmse": 68929.42037811139,
-  "test_r2": 0.44523015493992757,
-  "trained_at": "2025-12-03T20:18:39.790931"
+  "validate_mae": 13992.904241557902,
+  "validate_rmse": 53040.212787277174,
+  "validate_r2": 0.5561028397176772,
+  "test_mae": 13438.60709123464,
+  "test_rmse": 34795.15745910025,
+  "test_r2": 0.6316918197758538,
+  "trained_at": "2025-12-05T14:57:49.594011"
 }
