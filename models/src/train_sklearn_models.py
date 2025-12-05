@@ -70,24 +70,8 @@ def encode_features(
     return train_df, test_df, encoders
 
 
-def get_features(df: pd.DataFrame) -> np.ndarray:
-    return np.asarray(
-        df[
-            [
-                "makeModel_encoded",
-                "year",
-                "mileage_numeric",
-                "transmission_encoded",
-                "bidCount",
-                "commentCount",
-                "noReserve",
-                "sellerType",
-                "state_encoded",
-                "saleMonth",
-                "saleDayOfWeek",
-            ]
-        ].values
-    )
+def get_features(df: pd.DataFrame, feature_cols: list[str]) -> np.ndarray:
+    return np.asarray(df[feature_cols].values)
 
 
 def train_models(
@@ -259,12 +243,14 @@ def main() -> None:
         "saleMonth",
         "saleDayOfWeek",
     ]
+    # Add all title embedding columns
+    feature_cols += [f"title_emb_{i}" for i in range(384)]
 
-    X_train = get_features(train_df)
+    X_train = get_features(train_df, feature_cols)
     y_train = np.asarray(train_df["price"].values)
-    X_validate = get_features(validate_df)
+    X_validate = get_features(validate_df, feature_cols)
     y_validate = np.asarray(validate_df["price"].values)
-    X_test = get_features(test_df)
+    X_test = get_features(test_df, feature_cols)
     y_test = np.asarray(test_df["price"].values)
 
     results, best_model_name = train_models(

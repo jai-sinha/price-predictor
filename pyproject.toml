@@ -13,5 +13,6 @@ dependencies = [
     "pyarrow>=22.0.0",
     "scikit-learn>=1.7.2",
     "seaborn>=0.13.2",
+    "sentence-transformers>=5.1.2",
     "xgboost>=3.1.1",
 ]
